@@ -31,9 +31,11 @@ def require_admin(credentials: HTTPBasicCredentials = Depends(security)):
             headers={"WWW-Authenticate": "Basic"},
         )
 
-supabase_client: Optional[Client] = None
-if config.SUPABASE_URL and config.SUPABASE_KEY:
-    supabase_client = create_client(config.SUPABASE_URL, config.SUPABASE_KEY)
+supabase_client = (
+    None
+    if config.DEMO_MODE
+    else create_client(config.SUPABASE_URL, config.SUPABASE_KEY)
+)
 
 SCOPES = "openid profile email w_member_social"
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".pdf"}
