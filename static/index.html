@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Àránṣẹ́ — Editorial Scheduler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path
+            d="M16 2.5L27.7 9.25V22.75L16 29.5L4.3 22.75V9.25L16 2.5Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+          />
+          <path
+            d="M16 9L22.1 19.5H9.9L16 9Z"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">Àránṣẹ́</span>
+          <span class="brand-sub">Editorial Studio</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="connection-pill" class="connection-pill is-loading">
+          <span class="status-dot"></span>
+          <span id="connection-label">Checking account…</span>
+        </div>
+        <a id="connect-btn" href="/auth/login" class="btn btn-secondary btn-sm">
+          Connect LinkedIn
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Composer -->
+      <section class="panel composer-panel">
+        <div class="panel-header">
+          <div>
+            <h1 id="composer-heading" class="panel-title">New Draft</h1>
+            <p class="panel-desc">Compose once, publish on schedule with zero babysitting.</p>
+          </div>
+          <div class="mode-toggle" role="tablist" aria-label="Editor view">
+            <button type="button" class="mode-btn is-active" data-view="write" role="tab">
+              Write
+            </button>
+            <button type="button" class="mode-btn" data-view="preview" role="tab">
+              Preview
+            </button>
+          </div>
+        </div>
+
+        <form id="post-form" class="composer-form" novalidate>
+          <!-- Write View -->
+          <div id="write-view" class="view-pane is-active">
+            <div class="field-row">
+              <div class="field field-grow">
+                <label for="post-name">Post title</label>
+                <input
+                  id="post-name"
+                  name="post_name"
+                  type="text"
+                  placeholder="Internal label, e.g. Systems Thinking Essay"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <div class="field field-schedule">
+                <label for="scheduled-at">Publish time</label>
+                <input id="scheduled-at" name="scheduled_at" type="datetime-local" required />
+              </div>
+            </div>
+
+            <div class="editor-shell">
+              <div class="editor-toolbar">
+                <div class="tool-group">
+                  <button
+                    type="button"
+                    class="tool-btn"
+                    data-format="bold"
+                    title="Convert selection to LinkedIn Bold"
+                  >
+                    <strong>B</strong>
+                  </button>
+                  <button
+                    type="button"
+                    class="tool-btn"
+                    data-format="italic"
+                    title="Convert selection to LinkedIn Italic"
+                  >
+                    <em>I</em>
+                  </button>
+                  <span class="toolbar-divider"></span>
+                  <button
+                    type="button"
+                    class="tool-btn tool-btn-text"
+                    id="insert-break-btn"
+                    title="Insert clean paragraph spacing"
+                  >
+                    Spacer
+                  </button>
+                </div>
+
+                <div class="char-meter">
+                  <svg class="meter-ring" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="meter-track" cx="12" cy="12" r="9" />
+                    <circle id="meter-progress" class="meter-fill" cx="12" cy="12" r="9" />
+                  </svg>
+                  <span id="char-count" class="char-count">0 / 3000</span>
+                </div>
+              </div>
+
+              <textarea
+                id="post-content"
+                name="content"
+                placeholder="Write something worth reading. Highlight any phrase and use B or I for native LinkedIn formatting."
+                rows="12"
+                required
+              ></textarea>
+            </div>
+
+            <!-- Media Dropzone -->
+            <div class="media-section">
+              <label class="field-label">Attachment <span class="label-hint">(Optional · JPG, PNG, or PDF)</span></label>
+              <div id="dropzone" class="dropzone" tabindex="0" role="button">
+                <input
+                  id="media-input"
+                  name="media"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  hidden
+                />
+                <div id="dropzone-empty" class="dropzone-empty">
+                  <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 16V4m0 0L8 8m4-4l4 4" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" />
+                  </svg>
+                  <span class="dropzone-copy">
+                    Drop an image or PDF carousel here, or <u>browse files</u>
+                  </span>
+                </div>
+
+                <div id="dropzone-preview" class="dropzone-preview" hidden>
+                  <div id="media-thumb" class="media-thumb"></div>
+                  <div class="media-meta">
+                    <span id="media-filename" class="media-filename"></span>
+                    <span id="media-sub" class="media-sub"></span>
+                  </div>
+                  <button type="button" id="remove-media-btn" class="icon-btn" title="Remove attachment">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preview View -->
+          <div id="preview-view" class="view-pane">
+            <div class="preview-card">
+              <div class="preview-head">
+                <div class="preview-avatar" aria-hidden="true">A</div>
+                <div>
+                  <div class="preview-author">Your LinkedIn Profile</div>
+                  <div id="preview-time" class="preview-time">Unscheduled</div>
+                </div>
+              </div>
+              <div id="preview-body" class="preview-body is-empty">
+                Start writing in the editor to see how your post will read in the feed.
+              </div>
+              <div id="preview-media" class="preview-media" hidden></div>
+            </div>
+          </div>
+
+          <!-- Composer Footer -->
+          <div class="composer-footer">
+            <button type="button" id="cancel-edit-btn" class="btn btn-ghost" hidden>
+              Cancel Edit
+            </button>
+            <div class="footer-right">
+              <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
+              <button type="submit" id="submit-btn" class="btn btn-primary">
+                <span id="submit-label">Schedule Post</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Queue -->
+      <aside class="panel queue-panel">
+        <div class="queue-header">
+          <div>
+            <h2 class="panel-title">Queue</h2>
+            <p id="queue-summary" class="panel-desc">Loading scheduled posts…</p>
+          </div>
+          <button type="button" id="refresh-btn" class="icon-btn" title="Refresh queue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M20 11a8 8 0 10-2.34 5.66L20 14" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M20 6v5h-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="filter-tabs" role="tablist" aria-label="Filter posts by status">
+          <button type="button" class="filter-tab is-active" data-status="PENDING">
+            Pending <span id="count-pending" class="tab-badge">0</span>
+          </button>
+          <button type="button" class="filter-tab" data-status="PUBLISHED">
+            Published <span id="count-published" class="tab-badge">0</span>
+          </button>
+          <button type="button" class="filter-tab" data-status="FAILED">
+            Failed <span id="count-failed" class="tab-badge">0</span>
+          </button>
+        </div>
+
+        <div id="queue-list" class="queue-list"></div>
+      </aside>
+    </main>
+    <footer class="app-footer">
+      <span>© 2026 <strong>Oluwamayowa</strong>. All rights reserved.</span>
+    </footer>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

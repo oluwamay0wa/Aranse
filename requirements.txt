@@ -1,14 +1,7 @@
-customtkinter
-tkcalendar
-httpx
-apscheduler
-plyer
-pystray
-Pillow
-python-dotenv
 fastapi
-psycopg2-binary
+uvicorn
+python-multipart
 httpx
+psycopg2-binary
 python-dotenv
 supabase
-uvicorn
